@@ -25,13 +25,16 @@ jobs:
       - name: Check PR title is not conventional commit format
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           # Exempt release-please and Dependabot PRs
           if echo "$PR_TITLE" | grep -qE "^chore\(main\): release [0-9]"; then
             echo "✅ Release-please PR exempt"
             exit 0
           fi
-          if echo "$PR_TITLE" | grep -qE "^chore\(deps(-dev)?\): [Bb]ump "; then
+          # By author, not title: Dependabot also writes "update ... requirement"
+          # for range bumps, which a "bump" title match misses.
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
             echo "✅ Dependabot PR exempt"
             exit 0
           fi
